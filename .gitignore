@@ -1,0 +1,12 @@
+.env
+*.pyc
+__pycache__/
+.venv/
+*.egg-info/
+.pytest_cache/
+data/*.db
+data/*.db-journal
+output/*
+!output/.gitkeep
+credentials/
+service_account*.json

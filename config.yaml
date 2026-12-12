@@ -1,0 +1,76 @@
+# Non-secret settings. Secrets (API keys) live in .env.
+db_path: data/leads.db
+
+llm:
+  provider: gemini              # gemini | anthropic | openai_compat
+  model: gemini-3.5-flash-lite  # check Google AI Studio for current free-tier model names
+  base_url: ""                  # openai_compat only, e.g. http://localhost:11434/v1
+  json_mode: true               # openai_compat: send response_format=json_object
+  requests_per_minute: 10       # keep below your tier's RPM limit
+  max_retries: 4
+  timeout_s: 60
+  max_input_chars: 12000        # page text sent per LLM call
+
+search:
+  provider: serper              # serper | ddg (ddg is an unofficial fallback)
+  country: in
+  results_per_query: 10
+  max_queries: 40               # per discover run
+
+fetch:
+  # Identify yourself honestly. Replace the contact with your team's email.
+  user_agent: "SectorLeadAgents/2.10 (+mailto:your-team@example.com)"
+  per_domain_delay_s: 1.0
+  timeout_s: 20
+  max_bytes: 2000000
+  respect_robots: true
+  use_browser_fallback: false   # needs: pip install -e ".[browser]" && playwright install chromium
+  max_retries: 2
+
+directories:
+  # B2B directories (IndiaMART etc.). They re-route phone numbers and restrict bulk scraping.
+  # name_only: take company names (+ city) only, never phones/emails/websites from the directory.
+  # skip:      ignore directory sources completely.
+  mode: name_only
+  per_domain_delay_s: 3.0
+  domains:
+    - indiamart.com
+    - tradeindia.com
+    - exportersindia.com
+    - justdial.com
+    - sulekha.com
+    - yellowpages.in
+    - thomasnet.com
+
+discovery:
+  max_sources: 60
+  min_score: 0.35
+  classify_batch_size: 12
+  blocked_domains:
+    - facebook.com
+    - instagram.com
+    - youtube.com
+    - linkedin.com
+    - twitter.com
+    - x.com
+    - pinterest.com
+    - tiktok.com
+    - wikipedia.org
+    - amazon.in
+    - amazon.com
+    - flipkart.com
+    - ebay.com
+    - alibaba.com
+
+extraction:
+  max_pages_per_source: 5
+  max_companies_per_source: 100
+  max_pages_per_company: 4
+  linkedin_search: true         # one search query per company with a verified owner; stores URL only
+  default_region: IN
+
+output:
+  backend: csv                  # csv (local, no setup) | sheets
+  csv_dir: output
+  sources_tab: Sources
+  leads_tab: Leads
